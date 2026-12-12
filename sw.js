@@ -1,5 +1,5 @@
 /* NEXUS service worker：離線快取 + 通知 */
-const VERSION = 'nexus-v1.0.0';
+const VERSION = 'nexus-v1.1.0';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
   './icons/apple-touch-icon.png', './icons/badge-96.png'];

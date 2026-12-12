@@ -25,6 +25,7 @@
 }
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
@@ -170,6 +171,31 @@ nav.tabs{display:none}
 .btn[disabled]{opacity:.4;cursor:not-allowed}
 .note{color:var(--muted);font-size:13px;margin:12px 0 0}
 .out{font:13px var(--mono);color:var(--text);margin:12px 0 0;min-height:1.4em}
+.set.wide{max-width:none}
+.card h2 .add{margin-left:auto;width:36px;height:36px;margin-block:-8px;border-radius:8px;display:grid;place-items:center;color:var(--muted)}
+.card h2 .count+.add{margin-left:8px}
+.card h2 .add:hover{background:var(--hover);color:var(--text)}
+.card h2 .add svg{width:18px;height:18px}
+.rows li:has(.rowbtn){padding:0}
+.rowbtn{display:flex;align-items:center;gap:14px;width:100%;padding:12px 0;text-align:left;border-radius:6px}
+.rowbtn:hover .meta b{text-decoration:underline;text-underline-offset:3px}
+.link{padding:0;text-align:left;cursor:pointer}
+.link:hover{text-decoration:underline;text-underline-offset:3px}
+.none{color:#7a7a7a;font-size:14px;padding:10px 0!important;border:0!important;list-style:none}
+.timeline li.none:before{display:none}
+.mono{font:14px var(--mono);width:52px;flex:none}
+.filebtn{display:inline-flex;align-items:center;cursor:pointer}
+dialog{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--r-md);padding:24px;width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{margin:0 0 18px;font-size:20px;font-weight:500}
+.fld{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.fld span{color:var(--muted);font-size:13px}
+.fld input,.fld select{background:#121212;border:1px solid var(--border);border-radius:var(--r-sm);padding:0 12px;min-height:44px;font-size:16px;color:var(--text);color-scheme:dark;width:100%}
+.btn.wide{width:100%;margin-top:4px}
+.btn.ghost{color:var(--muted)}
+.edbar{display:flex;gap:10px;margin-top:8px;align-items:center}
+.edbar span{flex:1}
+#edDecide{margin-bottom:10px}
 
 @media (max-width:1200px){
   .quick{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -229,6 +255,7 @@ nav.tabs{display:none}
   <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5.5v-6h-5v6H4v-9Z"/></symbol>
 </svg>
 
@@ -277,24 +304,24 @@ nav.tabs{display:none}
 
             <div class="pair">
               <div class="card">
-                <h2>專案動態 <small>PROJECT UPDATES</small></h2>
+                <h2>專案動態 <small>PROJECT UPDATES</small><button class="add" data-add="projects" aria-label="新增專案"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></h2>
                 <ul class="rows" id="projects"></ul>
               </div>
               <div class="card">
-                <h2>待您決策 <small>REQUIRES APPROVAL</small></h2>
+                <h2>待您決策 <small>REQUIRES APPROVAL</small><button class="add" data-add="approvals" aria-label="新增待決事項"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></h2>
                 <ul class="rows" id="approvals"></ul>
               </div>
             </div>
-            <p class="sample">專案、行程、待辦與決策內容皆為示例資料，尚未連接真實資料來源。</p>
+            <p class="sample" id="sampleNote">標「示例」的是示範資料，點任何一筆就能修改，或到系統設定一次清除。資料只存在這台裝置。</p>
           </div>
 
           <div class="col rcol">
             <div class="card c-sch">
-              <h2>今日行程 <small>TODAY</small></h2>
+              <h2>今日行程 <small>TODAY</small><button class="add" data-add="events" aria-label="新增行程"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></h2>
               <ul class="timeline" id="schedule"></ul>
             </div>
             <div class="card c-rem">
-              <h2>重要提醒 <small>REMINDERS</small><span class="count" id="remCount"></span></h2>
+              <h2>重要提醒 <small>REMINDERS</small><span class="count" id="remCount"></span><button class="add" data-add="reminders" aria-label="新增提醒"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></h2>
               <ul class="checks" id="reminders"></ul>
             </div>
             <div class="card c-sta">
@@ -339,6 +366,16 @@ nav.tabs{display:none}
             <p class="note" id="installHelp"></p>
           </div>
           <div class="card">
+            <h2>資料 <small>DATA</small></h2>
+            <p class="note" style="margin-top:0">所有內容只存在這台裝置的瀏覽器裡。換手機前請先匯出備份，再到新手機匯入。</p>
+            <div class="btns" style="margin-top:14px">
+              <button class="btn" id="exportBtn">匯出備份</button>
+              <label class="btn filebtn">匯入備份<input type="file" id="importFile" accept="application/json,.json" hidden></label>
+              <button class="btn" id="clearSample">清除示例資料</button>
+            </div>
+            <p class="out" id="dataOut" role="status"></p>
+          </div>
+          <div class="card">
             <h2>通知 <small>NOTIFICATIONS</small></h2>
             <ul class="kv">
               <li><span>此裝置支援通知</span><em id="sSupport"></em></li>
@@ -354,6 +391,22 @@ nav.tabs{display:none}
             <p class="note">測試通知內容取自「重要提醒」與「任務管理」中未完成的項目。「1 分鐘後提醒」需要 NEXUS 保持開啟（可以切到背景）；要在 App 完全關閉時也收到，需要下一階段的推播伺服器。</p>
           </div>
         </div>
+      </section>
+
+      <!-- 專案管理 -->
+      <section class="view" data-view="projects">
+        <div class="pagehead"><h1>專案管理</h1><button class="btn" data-add="projects">新增專案</button></div>
+        <div class="set wide">
+          <div class="card"><h2>專案 <small>PROJECTS</small></h2><ul class="rows" id="projAll"></ul></div>
+          <div class="card"><h2>待決事項 <small>DECISIONS</small><button class="add" data-add="approvals" aria-label="新增待決事項"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></h2><ul class="rows" id="apprAll"></ul></div>
+        </div>
+      </section>
+
+      <!-- 行程日曆 -->
+      <section class="view" data-view="calendar">
+        <div class="pagehead"><h1>行程日曆</h1><button class="btn" data-add="events">新增行程</button></div>
+        <div class="set wide" id="calAll"></div>
+        <p class="sample">行程提醒會在 NEXUS 開著或在背景時跳通知。要 App 關掉也一定響，請點行程後選「加到手機行事曆」。</p>
       </section>
 
       <!-- 其他頁面：空狀態 -->
@@ -383,6 +436,25 @@ nav.tabs{display:none}
     <nav class="tabs" id="tabs" aria-label="手機分頁"></nav>
   </div>
 </div>
+
+<dialog id="editor" aria-labelledby="edTitle">
+  <form id="edForm" method="dialog">
+    <h2 id="edTitle">編輯</h2>
+    <div id="edFields"></div>
+    <div class="btns" id="edDecide" hidden>
+      <button type="button" class="btn" data-decide="approved">核准</button>
+      <button type="button" class="btn" data-decide="rejected">退回</button>
+    </div>
+    <button type="button" class="btn wide" id="edIcs" hidden>加到手機行事曆</button>
+    <p class="out" id="edMsg" role="status"></p>
+    <div class="edbar">
+      <button type="button" class="btn ghost" id="edDelete" hidden>刪除</button>
+      <span></span>
+      <button type="button" class="btn" id="edCancel">取消</button>
+      <button type="submit" class="btn pri">儲存</button>
+    </div>
+  </form>
+</dialog>
 
 <script>
 {
@@ -421,45 +493,6 @@ const QUICK=[
   {t:'待辦任務',s:'TASKS',i:'check',go:'tasks'},
   {t:'自動化執行',s:'AUTOMATION',i:'bolt',go:'auto'}
 ];
-const PROJECTS=[
-  {n:'國王城堡案',k:'KC',st:'基礎工程',p:68},
-  {n:'恆春案',k:'HC',st:'設備與收尾',p:92},
-  {n:'台南安平案',k:'TN',st:'報價及預算',p:45}
-];
-const APPROVALS=[
-  {t:'空調報價比對與建議',p:'國王城堡案'},
-  {t:'系統櫃材料選擇',p:'恆春案'},
-  {t:'工程工期調整方案',p:'台南安平案'}
-];
-const SCHEDULE=[
-  {h:'09:00',t:'工程巡查（國王城堡案）'},
-  {h:'11:30',t:'廠商聯繫（空調／機電）'},
-  {h:'14:00',t:'圖面確認（台南安平案）'},
-  {h:'16:30',t:'內部討論（設計變更）'}
-];
-const REM_DEFAULT=[
-  {id:'r1',t:'廠商報價待確認',d:'今日',done:false},
-  {id:'r2',t:'系統櫃下單期限',d:'3 天內',done:false},
-  {id:'r3',t:'圖面版本更新',d:'待覆核',done:false}
-];
-const STATUS=[
-  {t:'Gmail 郵件彙整',s:'未連線'},
-  {t:'Google Calendar 行程',s:'未連線'},
-  {t:'雲端文件同步',s:'未連線'},
-  {t:'NEXUS AI 後端',s:'未連線'}
-];
-const TASK_DEFAULT=[
-  {id:'t1',t:'確認國王城堡案空調報價',done:false},
-  {id:'t2',t:'回覆恆春案業主系統櫃樣式',done:false},
-  {id:'t3',t:'整理台南安平案預算表',done:false},
-  {id:'t4',t:'更新設計變更圖面',done:true},
-  {id:'t5',t:'安排下週工地巡查',done:false}
-];
-
-let rem=store.get('nx.rem',REM_DEFAULT);
-let tasks=store.get('nx.tasks',TASK_DEFAULT);
-let log=store.get('nx.log',[]);
-
 /* nav */
 $('#menu').innerHTML=NAV.map(n=>n.sep?'<hr>':`<button data-go="${n.id}">${ic(n.i)}<span>${n.t}</span></button>`).join('');
 $('#tabs').innerHTML=TABS.map(n=>`<button data-go="${n.id}">${ic(n.i)}<span>${n.t}</span></button>`).join('');
@@ -467,7 +500,7 @@ $('#quick').innerHTML=QUICK.map(q=>`<button data-go="${q.go}">${ic(q.i)}<span><b
 
 function show(id){
   if(!NAV.some(n=>n.id===id)) id='home';
-  const view=['home','chat','tasks','settings'].includes(id)?id:'empty';
+  const view=['home','chat','tasks','settings','projects','calendar'].includes(id)?id:'empty';
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.dataset.view===view));
   document.querySelectorAll('[data-go]').forEach(b=>{ if(b.closest('#quick'))return; if(b.dataset.go===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current'); });
   const n=NAV.find(n=>n.id===id);
@@ -488,39 +521,224 @@ function tick(){
   const h=d.getHours();
   const g=h<5?'夜深了':h<11?'早安':h<14?'午安':h<18?'下午好':'晚安';
   $('#hello').innerHTML=`${g}，<br>這是今日的智能會報。`;
-  const nowMin=h*60+d.getMinutes();
-  let next=-1;
-  $('#schedule').innerHTML=SCHEDULE.map((s,i)=>{const [hh,mm]=s.h.split(':').map(Number);const m=hh*60+mm;const past=m+60<nowMin;if(!past&&next<0)next=i;return {s,past,i}}).map(o=>`<li class="${o.past?'past':''}${o.i===next?' now':''}"><time>${o.s.h}</time><span>${esc(o.s.t)}</span></li>`).join('');
 }
 tick();setInterval(tick,30000);
 
 /* wave */
 $('#wave').innerHTML=Array.from({length:64},(_,i)=>{const x=i/63;const h=6+Math.round(28*Math.abs(Math.sin(i*1.7))*Math.sin(Math.PI*x));return `<i style="height:${h}px"></i>`}).join('');
 $('#play').addEventListener('click',()=>{$('#voiceNote').textContent='語音會報尚未串接，目前無法播放。';});
+/* ===== 資料（只存在這台裝置） ===== */
+const p2=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const hm=d=>`${p2(d.getHours())}:${p2(d.getMinutes())}`;
+const parseLocal=s=>{if(!s)return null;const [a,b='00:00']=s.split('T');const [y,m,d]=a.split('-').map(Number);const [H,M]=b.split(':').map(Number);return new Date(y,m-1,d,H,M);};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=ymd(new Date());
+const tmr=(()=>{const d=new Date();d.setDate(d.getDate()+1);return ymd(d);})();
 
-/* lists */
+const SEED={
+  projects:[
+    {id:'p1',n:'國王城堡案',st:'基礎工程',p:68,sample:1},
+    {id:'p2',n:'恆春案',st:'設備與收尾',p:92,sample:1},
+    {id:'p3',n:'台南安平案',st:'報價及預算',p:45,sample:1}],
+  approvals:[
+    {id:'a1',t:'空調報價比對與建議',p:'國王城堡案',status:'pending',sample:1},
+    {id:'a2',t:'系統櫃材料選擇',p:'恆春案',status:'pending',sample:1},
+    {id:'a3',t:'工程工期調整方案',p:'台南安平案',status:'pending',sample:1}],
+  events:[
+    {id:'e1',date:today,time:'09:00',t:'工程巡查（國王城堡案）',remind:'15',sample:1},
+    {id:'e2',date:today,time:'11:30',t:'廠商聯繫（空調／機電）',remind:'15',sample:1},
+    {id:'e3',date:today,time:'14:00',t:'圖面確認（台南安平案）',remind:'15',sample:1},
+    {id:'e4',date:today,time:'16:30',t:'內部討論（設計變更）',remind:'15',sample:1}],
+  reminders:[
+    {id:'r1',t:'廠商報價待確認',due:'',done:false,sample:1},
+    {id:'r2',t:'系統櫃下單期限',due:'',done:false,sample:1},
+    {id:'r3',t:'圖面版本更新',due:'',done:false,sample:1}]
+};
+const db={};
+for(const k of Object.keys(SEED)) db[k]=store.get('nx.'+k,null);
+if(!db.reminders){const old=store.get('nx.rem',null);db.reminders=old?old.map(r=>({id:r.id,t:r.t,due:r.due||'',done:!!r.done,sample:/^r[123]$/.test(r.id)?1:0})):SEED.reminders;}
+for(const k of Object.keys(SEED)) if(!db[k]) db[k]=SEED[k];
+const save=k=>store.set('nx.'+k,db[k]);
+let tasks=store.get('nx.tasks',[
+  {id:'t1',t:'確認國王城堡案空調報價',done:false,sample:1},
+  {id:'t2',t:'回覆恆春案業主系統櫃樣式',done:false,sample:1},
+  {id:'t3',t:'整理台南安平案預算表',done:false,sample:1},
+  {id:'t4',t:'更新設計變更圖面',done:true,sample:1},
+  {id:'t5',t:'安排下週工地巡查',done:false,sample:1}]);
+let log=store.get('nx.log',[]);
+const STATUS=[
+  {t:'Gmail 郵件彙整',s:'未連線'},
+  {t:'Google Calendar 行程',s:'未連線'},
+  {t:'雲端同步（跨裝置）',s:'未連線'},
+  {t:'NEXUS AI 後端',s:'未連線'}];
+
+const REMIND=[['-1','不提醒'],['0','準時'],['15','15 分鐘前'],['30','30 分鐘前'],['60','1 小時前'],['1440','前一天']];
+const FORMS={
+  projects:{title:'專案',fields:[['n','專案名稱','text',1],['st','目前階段','text'],['p','進度（%）','number']]},
+  events:{title:'行程',fields:[['date','日期','date',1],['time','時間','time',1],['t','內容','text',1],['remind','提醒','select',0,REMIND]],ics:1},
+  reminders:{title:'提醒',fields:[['t','提醒內容','text',1],['due','提醒時間（可留空）','datetime-local']],ics:1},
+  approvals:{title:'待決事項',fields:[['t','事項','text',1],['p','所屬專案','text']],decide:1}
+};
+const tagS=x=>x.sample?'<span class="tag">示例</span>':'';
+function dueLabel(s){
+  const d=parseLocal(s);if(!d)return '';
+  const now=new Date();const day=ymd(d);
+  if(d<now) return '已到期 '+(day===today?hm(d):`${d.getMonth()+1}/${d.getDate()}`);
+  if(day===today) return '今天 '+hm(d);
+  if(day===tmr) return '明天 '+hm(d);
+  return `${d.getMonth()+1}/${d.getDate()} ${hm(d)}`;
+}
+function evDate(e){return parseLocal(e.date+'T'+(e.time||'00:00'));}
+function sortedEvents(){return db.events.slice().sort((a,b)=>evDate(a)-evDate(b));}
+function wkLabel(s){const d=parseLocal(s);return s===today?'今天':s===tmr?'明天':`${d.getMonth()+1}/${d.getDate()} 週${WD[d.getDay()]}`;}
+
+/* ===== 畫面 ===== */
+function projRow(p){return `<li><button class="rowbtn" data-edit="projects:${p.id}"><span class="thumb">${esc((p.n||'?').slice(0,2))}</span><span class="meta"><b>${esc(p.n)} ${tagS(p)}</b><span>${esc(p.st||'')}</span></span><span class="bar">${Math.max(0,Math.min(100,+p.p||0))}%<div><i style="width:${Math.max(0,Math.min(100,+p.p||0))}%"></i></div></span><span class="chev">${ic('chev')}</span></button></li>`;}
+function apprRow(a){const st={pending:'待審核',approved:'已核准',rejected:'已退回'}[a.status]||'待審核';return `<li><button class="rowbtn" data-edit="approvals:${a.id}"><span class="doc">${ic('file')}</span><span class="meta"><b>${esc(a.t)} ${tagS(a)}</b><span>${esc(a.p||'')}</span></span><span class="tag">${st}</span></button></li>`;}
+const emptyLi=t=>`<li class="none">${t}</li>`;
+function renderAll(){
+  const now=new Date();
+  const pend=db.approvals.filter(a=>a.status==='pending');
+  $('#projects').innerHTML=db.projects.length?db.projects.map(projRow).join(''):emptyLi('還沒有專案，按右上角 ＋ 新增。');
+  $('#approvals').innerHTML=pend.length?pend.map(apprRow).join(''):emptyLi('目前沒有待您決策的事項。');
+  const todays=sortedEvents().filter(e=>e.date===today);
+  let next=todays.findIndex(e=>evDate(e).getTime()+3600e3>now);
+  $('#schedule').innerHTML=todays.length?todays.map((e,i)=>`<li class="${evDate(e).getTime()+3600e3<now?'past':''}${i===next?' now':''}"><time>${esc(e.time)}</time><button class="link" data-edit="events:${e.id}">${esc(e.t)} ${tagS(e)}</button></li>`).join(''):emptyLi('今天沒有行程。');
+  $('#reminders').innerHTML=db.reminders.length?db.reminders.map(r=>`<li><label><input type="checkbox" data-rem="${r.id}" ${r.done?'checked':''} aria-label="完成"><span><button type="button" class="link" data-edit="reminders:${r.id}">${esc(r.t)}</button> ${tagS(r)}</span><span class="due">${esc(dueLabel(r.due))}</span></label></li>`).join(''):emptyLi('沒有提醒。');
+  $('#remCount').textContent=`${db.reminders.filter(r=>!r.done).length} 項未完成`;
+  $('#status').innerHTML=STATUS.map(s=>`<li><span class="dot"></span><span>${esc(s.t)}</span><em>${esc(s.s)}</em></li>`).join('');
+  /* 專案頁 */
+  $('#projAll').innerHTML=db.projects.length?db.projects.map(projRow).join(''):emptyLi('還沒有專案。');
+  $('#apprAll').innerHTML=db.approvals.length?db.approvals.map(apprRow).join(''):emptyLi('沒有待決事項。');
+  /* 行程頁 */
+  const up=sortedEvents().filter(e=>e.date>=today);
+  const groups=[...new Set(up.map(e=>e.date))];
+  $('#calAll').innerHTML=groups.length?groups.map(g=>`<div class="card"><h2>${wkLabel(g)}</h2><ul class="rows">${up.filter(e=>e.date===g).map(e=>`<li><button class="rowbtn" data-edit="events:${e.id}"><time class="mono">${esc(e.time)}</time><span class="meta"><b>${esc(e.t)} ${tagS(e)}</b><span>${e.remind==='-1'?'不提醒':'提醒：'+esc((REMIND.find(r=>r[0]===e.remind)||REMIND[0])[1])}</span></span><span class="chev">${ic('chev')}</span></button></li>`).join('')}</ul></div>`).join(''):'<div class="card"><ul class="rows">'+emptyLi('接下來沒有行程，按右上角「新增行程」。')+'</ul></div>';
+  const hasSample=Object.keys(SEED).some(k=>db[k].some(x=>x.sample))||tasks.some(t=>t.sample);
+  $('#sampleNote').hidden=!hasSample;
+  $('#clearSample').disabled=!hasSample;
+  renderStats();
+}
 function renderStats(){
   const open=tasks.filter(t=>!t.done).length;
-  $('#stats').innerHTML=`<span>${PROJECTS.length}<em>項專案</em></span><span>${open}<em>項待辦</em></span><span>${APPROVALS.length}<em>項需您決策</em></span>`;
+  $('#stats').innerHTML=`<span>${db.projects.length}<em>項專案</em></span><span>${open}<em>項待辦</em></span><span>${db.approvals.filter(a=>a.status==='pending').length}<em>項需您決策</em></span>`;
 }
-$('#projects').innerHTML=PROJECTS.map(p=>`<li><span class="thumb">${p.k}</span><span class="meta"><b>${esc(p.n)}</b><span>${esc(p.st)}</span></span><span class="bar">${p.p}%<div><i style="width:${p.p}%"></i></div></span><span class="chev">${ic('chev')}</span></li>`).join('');
-$('#approvals').innerHTML=APPROVALS.map(a=>`<li><span class="doc">${ic('file')}</span><span class="meta"><b>${esc(a.t)}</b><span>${esc(a.p)}</span></span><span class="tag">待審核</span></li>`).join('');
-$('#status').innerHTML=STATUS.map(s=>`<li><span class="dot"></span><span>${esc(s.t)}</span><em>${esc(s.s)}</em></li>`).join('');
-
-function renderRem(){
-  $('#reminders').innerHTML=rem.map(r=>`<li><label><input type="checkbox" data-rem="${r.id}" ${r.done?'checked':''}><span>${esc(r.t)}</span><span class="due">${esc(r.d)}</span></label></li>`).join('');
-  $('#remCount').textContent=`${rem.filter(r=>!r.done).length} 項未完成`;
-}
-$('#reminders').addEventListener('change',e=>{const id=e.target.dataset.rem;const r=rem.find(r=>r.id===id);if(r){r.done=e.target.checked;store.set('nx.rem',rem);renderRem();}});
+$('#reminders').addEventListener('change',e=>{const r=db.reminders.find(r=>r.id===e.target.dataset.rem);if(r){r.done=e.target.checked;save('reminders');renderAll();}});
 
 function renderTasks(){
-  $('#taskList').innerHTML=tasks.length?tasks.map(t=>`<li><label><input type="checkbox" data-task="${t.id}" ${t.done?'checked':''}><span>${esc(t.t)}</span><button type="button" class="del" data-del="${t.id}" aria-label="刪除">${ic('x')}</button></label></li>`).join(''):'<li class="sys" style="border:0;padding:12px 0">目前沒有待辦事項。</li>';
+  $('#taskList').innerHTML=tasks.length?tasks.map(t=>`<li><label><input type="checkbox" data-task="${t.id}" ${t.done?'checked':''}><span>${esc(t.t)}</span>${t.sample?' <span class="tag">示例</span>':''}<button type="button" class="del" data-del="${t.id}" aria-label="刪除">${ic('x')}</button></label></li>`).join(''):'<li class="sys" style="border:0;padding:12px 0">目前沒有待辦事項。</li>';
   $('#taskCount').textContent=`${tasks.filter(t=>!t.done).length} 項未完成`;
   renderStats();
 }
 $('#taskList').addEventListener('change',e=>{const t=tasks.find(t=>t.id===e.target.dataset.task);if(t){t.done=e.target.checked;store.set('nx.tasks',tasks);renderTasks();}});
 $('#taskList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;e.preventDefault();tasks=tasks.filter(t=>t.id!==b.dataset.del);store.set('nx.tasks',tasks);renderTasks();});
-$('#taskForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#taskInput').value.trim();if(!v)return;tasks.unshift({id:'t'+Date.now(),t:v,done:false});store.set('nx.tasks',tasks);$('#taskInput').value='';renderTasks();});
+$('#taskForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#taskInput').value.trim();if(!v)return;tasks.unshift({id:'t'+uid(),t:v,done:false});store.set('nx.tasks',tasks);$('#taskInput').value='';renderTasks();});
+
+/* ===== 編輯視窗 ===== */
+const dlg=$('#editor');let cur=null;
+function openEditor(kind,id){
+  const f=FORMS[kind];const item=id?db[kind].find(x=>x.id===id):null;
+  if(id&&!item)return;
+  const def={events:{date:today,time:hm(new Date(Math.ceil(Date.now()/9e5)*9e5)),remind:'15'},projects:{p:0},reminders:{},approvals:{}}[kind];
+  const v=item||def;cur={kind,id};
+  $('#edTitle').textContent=(item?'編輯':'新增')+f.title;
+  $('#edFields').innerHTML=f.fields.map(([k,l,t,req,opts])=>`<label class="fld"><span>${l}</span>${t==='select'?`<select id="f_${k}" name="${k}">${opts.map(o=>`<option value="${o[0]}" ${String(v[k]??'')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`:`<input id="f_${k}" name="${k}" type="${t}" ${req?'required':''} ${t==='number'?'min="0" max="100" step="1" inputmode="numeric"':''} value="${esc(v[k]??'')}">`}</label>`).join('');
+  $('#edDelete').hidden=!item;
+  $('#edIcs').hidden=!(f.ics&&item);
+  $('#edDecide').hidden=!(f.decide&&item);
+  $('#edMsg').textContent='';
+  dlg.showModal();
+  setTimeout(()=>{const first=dlg.querySelector('input');if(first&&!item)first.focus();},50);
+}
+function readForm(){const o={};for(const [k,,t] of FORMS[cur.kind].fields){let val=$('#f_'+k).value;if(t==='number')val=Math.max(0,Math.min(100,Math.round(+val||0)));else val=val.trim?val.trim():val;o[k]=val;}return o;}
+$('#edForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(e.submitter&&e.submitter.value==='cancel'){dlg.close();return;}
+  const o=readForm();const list=db[cur.kind];
+  if(cur.id){const it=list.find(x=>x.id===cur.id);Object.assign(it,o,{notified:false,sample:0});}
+  else list.push(Object.assign({id:uid(),notified:false},cur.kind==='reminders'?{done:false}:{},cur.kind==='approvals'?{status:'pending'}:{},o));
+  save(cur.kind);dlg.close();renderAll();checkDue();
+});
+$('#edCancel').addEventListener('click',()=>dlg.close());
+$('#edDelete').addEventListener('click',()=>{
+  if($('#edDelete').dataset.armed!=='1'){$('#edDelete').dataset.armed='1';$('#edDelete').textContent='再按一次確認刪除';setTimeout(()=>{$('#edDelete').dataset.armed='';$('#edDelete').textContent='刪除';},3000);return;}
+  db[cur.kind]=db[cur.kind].filter(x=>x.id!==cur.id);save(cur.kind);$('#edDelete').dataset.armed='';$('#edDelete').textContent='刪除';dlg.close();renderAll();
+});
+dlg.addEventListener('click',e=>{const b=e.target.closest('[data-decide]');if(!b)return;const it=db.approvals.find(x=>x.id===cur.id);if(it){it.status=b.dataset.decide;it.sample=0;save('approvals');dlg.close();renderAll();}});
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-add]');if(a){e.preventDefault();openEditor(a.dataset.add);return;}
+  const b=e.target.closest('[data-edit]');if(b){e.preventDefault();const [k,id]=b.dataset.edit.split(':');openEditor(k,id);}
+});
+
+/* ===== 加到手機行事曆（.ics） ===== */
+function icsStamp(d){return `${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}T${p2(d.getHours())}${p2(d.getMinutes())}00`;}
+const icsEsc=s=>String(s).replace(/[\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+function makeIcs(kind,it){
+  let start,alarm;
+  if(kind==='events'){start=evDate(it);alarm=it.remind==='-1'?null:+it.remind;}
+  else{start=parseLocal(it.due);alarm=0;}
+  if(!start)return null;
+  const end=new Date(start.getTime()+(kind==='events'?3600e3:900e3));
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//NEXUS//PWA//ZH','CALSCALE:GREGORIAN','BEGIN:VEVENT',
+    'UID:'+it.id+'@nexus','DTSTAMP:'+icsStamp(new Date()),'DTSTART:'+icsStamp(start),'DTEND:'+icsStamp(end),
+    'SUMMARY:'+icsEsc(it.t),'DESCRIPTION:'+icsEsc('由 NEXUS 建立')];
+  if(alarm!==null)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(it.t),'TRIGGER:-PT'+alarm+'M','END:VALARM');
+  L.push('END:VEVENT','END:VCALENDAR');
+  return L.join('\r\n');
+}
+function download(name,text,type){
+  const url=URL.createObjectURL(new Blob([text],{type}));
+  const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+$('#edIcs').addEventListener('click',()=>{
+  const it=db[cur.kind].find(x=>x.id===cur.id);const ics=makeIcs(cur.kind,it);
+  if(!ics){$('#edMsg').textContent='請先設定提醒時間，才能加到行事曆。';return;}
+  download('nexus-'+it.id+'.ics',ics,'text/calendar');
+  $('#edMsg').textContent='已產生行事曆檔，請在手機上選擇「加入行事曆」。';
+});
+
+/* ===== 到時提醒（App 開著或在背景時） ===== */
+function checkDue(){
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  const now=Date.now();let changed={};
+  for(const e of db.events){
+    if(e.remind==='-1'||e.notified||e.sample)continue;
+    const t=evDate(e).getTime();const fire=t-(+e.remind)*60e3;
+    if(now>=fire&&now<t+3600e3){e.notified=true;changed.events=1;notify({title:'NEXUS 行程',body:`${e.time} ${e.t}`,url:'#calendar',tag:'ev-'+e.id}).catch(()=>{});}
+  }
+  for(const r of db.reminders){
+    if(r.done||r.notified||!r.due)continue;
+    if(now>=parseLocal(r.due).getTime()){r.notified=true;changed.reminders=1;notify({title:'NEXUS 提醒',body:r.t,url:'#home',tag:'rem-'+r.id}).catch(()=>{});}
+  }
+  for(const k in changed)save(k);
+  if(Object.keys(changed).length)renderAll();
+}
+
+/* ===== 資料備份 ===== */
+$('#clearSample').addEventListener('click',()=>{
+  const b=$('#clearSample');
+  if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='再按一次確認清除';setTimeout(()=>{b.dataset.armed='';b.textContent='清除示例資料';},3000);return;}
+  for(const k of Object.keys(SEED)){db[k]=db[k].filter(x=>!x.sample);save(k);}
+  tasks=tasks.filter(t=>!t.sample);store.set('nx.tasks',tasks);
+  b.dataset.armed='';b.textContent='清除示例資料';renderAll();renderTasks();$('#dataOut').textContent='示例資料已清除。';
+});
+$('#exportBtn').addEventListener('click',()=>{
+  const data={v:1,at:new Date().toISOString(),...db,tasks};
+  download(`nexus-backup-${today}.json`,JSON.stringify(data,null,2),'application/json');
+  $('#dataOut').textContent='已匯出備份檔。';
+});
+$('#importFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());
+    for(const k of Object.keys(SEED)) if(Array.isArray(d[k])){db[k]=d[k];save(k);}
+    if(Array.isArray(d.tasks)){tasks=d.tasks;store.set('nx.tasks',tasks);}
+    renderAll();renderTasks();$('#dataOut').textContent='備份已匯入。';
+  }catch(err){$('#dataOut').textContent='這個檔案不是 NEXUS 備份。';}
+  e.target.value='';
+});
+
 
 /* command bar */
 function renderLog(){
@@ -536,7 +754,7 @@ $('#cmd').addEventListener('submit',e=>{
 $('#attach').addEventListener('click',()=>{$('#cmdHint').textContent='附加檔案功能尚未串接。';});
 $('#mic').addEventListener('click',()=>{$('#cmdHint').textContent='語音輸入尚未串接。';});
 
-renderRem();renderTasks();renderLog();
+renderAll();renderTasks();renderLog();
 
 /* ===== PWA：安裝、離線、通知 ===== */
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -565,7 +783,7 @@ $('#permBtn').addEventListener('click',async()=>{
   renderPwa();
 });
 function pickItem(){
-  const r=rem.find(x=>!x.done);if(r)return {title:'NEXUS 重要提醒',body:`${r.t}（${r.d}）`,url:'#home',tag:'rem-'+r.id};
+  const r=db.reminders.find(x=>!x.done);if(r)return {title:'NEXUS 重要提醒',body:r.t,url:'#home',tag:'rem-'+r.id};
   const t=tasks.find(x=>!x.done);if(t)return {title:'NEXUS 待辦',body:t.t,url:'#tasks',tag:'task-'+t.id};
   return {title:'NEXUS',body:'目前沒有未完成的提醒或待辦。',url:'#home',tag:'nexus-empty'};
 }
@@ -582,6 +800,9 @@ $('#delayBtn').addEventListener('click',()=>{
 });
 renderPwa();
 show(location.hash.slice(1)||'home');
+checkDue();
+setInterval(()=>{renderAll();checkDue();},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderAll();checkDue();}});
 }
 </script>
 </body>
