@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NEXUS 控制台</title>
+<meta name="claude:search" content="NEXUS 私人 AI 幕僚的控制台介面原型（PWA 測試版），黑灰白極簡風格，可安裝到手機主畫面並測試通知。可切換側欄頁面、勾選待辦與提醒、在底部指令列輸入指令。桌面為三欄式儀表板，手機為單欄加底部分頁列，類似智能管家或個人工作站首頁。">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0A0A0A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NEXUS">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0A0A0A;--surface:#191919;--border:#363636;--muted:#A3A3A3;--text:#F5F5F5;--hover:#282828;--focus:#D9D9D9;
+  --line:#262626;--r-sm:8px;--r-md:12px;
+  --sans:Inter,"Noto Sans TC",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+.app{display:grid;grid-template-columns:clamp(200px,15%,260px) minmax(0,1fr);height:100%}
+aside.side{border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:28px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px}
+.brand svg{width:40px;height:40px}
+.word{letter-spacing:.32em;font-weight:400;font-size:18px}
+nav.menu{display:flex;flex-direction:column;gap:2px}
+nav.menu button{display:flex;align-items:center;gap:14px;min-height:44px;padding:0 14px;border-radius:var(--r-sm);color:var(--muted);text-align:left;transition:background .2s,color .2s}
+nav.menu button:hover{background:var(--hover);color:var(--text)}
+nav.menu button[aria-current=page]{background:var(--hover);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}
+nav.menu hr{border:0;border-top:1px solid var(--line);margin:12px 8px}
+.ver{margin-top:auto;padding:0 8px;color:#6b6b6b;font:12px var(--mono)}
+
+.main{display:flex;flex-direction:column;height:100%;overflow:hidden}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:calc(20px + env(safe-area-inset-top,0px)) clamp(16px,2.5vw,40px) 20px;border-bottom:1px solid var(--line)}
+.crumb{color:var(--muted);font-size:13px;letter-spacing:.08em}
+.crumb b{color:var(--text);font-weight:500}
+.clock{display:flex;align-items:center;gap:18px;font:13px var(--mono);color:var(--muted)}
+.clock strong{color:var(--text);font-weight:500;font-size:15px}
+.avatar{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;color:var(--muted)}
+
+.scroll-area{flex:1;overflow-y:auto;padding:24px clamp(16px,2.5vw,40px) 24px}
+.view{display:none}.view.on{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+.dash{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:24px}
+.col{display:flex;flex-direction:column;gap:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:20px}
+.card h2{margin:0 0 14px;font-size:16px;font-weight:500;display:flex;align-items:baseline;gap:10px}
+.card h2 small{color:var(--muted);font:400 11px var(--mono);letter-spacing:.06em}
+.card h2 .count{margin-left:auto;color:var(--muted);font:400 12px var(--mono)}
+
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:center;gap:clamp(16px,3vw,40px);padding:clamp(20px,3vw,36px) clamp(16px,2.5vw,32px);background:radial-gradient(120% 140% at 15% 20%,#202020 0%,var(--surface) 55%,#121212 100%)}
+.mark{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.mark svg{width:clamp(88px,9vw,128px);height:auto;animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.82}50%{opacity:1}}
+.mark .word{font-size:clamp(24px,2.6vw,36px);font-weight:300}
+.mark .sub{color:var(--muted);font:11px var(--mono);letter-spacing:.18em}
+.greet{border-left:1px solid var(--border);padding-left:clamp(16px,3vw,40px)}
+.greet h1{margin:0 0 10px;font-size:clamp(26px,2.6vw,38px);line-height:1.2;font-weight:500}
+.greet p{margin:0;color:var(--muted)}
+.greet .stats{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;color:var(--text)}
+.greet .stats span{font:14px var(--mono)}
+.greet .stats em{font-style:normal;color:var(--muted);font-family:var(--sans);margin-left:4px}
+.voice{display:flex;align-items:center;gap:14px;margin-top:22px}
+.wave{flex:1;height:36px;display:flex;align-items:center;gap:3px;overflow:hidden}
+.wave i{display:block;width:2px;background:#5a5a5a;border-radius:2px}
+.play{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center}
+.play:hover{background:var(--hover)}
+.voice-note{color:#7a7a7a;font-size:12px;margin-top:8px}
+
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.quick button{display:flex;align-items:center;gap:14px;min-height:76px;padding:14px 18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);text-align:left;transition:border-color .2s,background .2s}
+.quick button:hover{border-color:var(--border);background:var(--hover)}
+.quick b{display:block;font-weight:500}
+.quick small{display:block;color:var(--muted);font:11px var(--mono);letter-spacing:.06em}
+
+.pair{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.rows li:first-child{border-top:0}
+.thumb{width:52px;height:40px;border-radius:6px;border:1px solid var(--border);display:grid;place-items:center;background:linear-gradient(160deg,#2a2a2a,#151515);color:var(--muted);font:12px var(--mono);flex:none}
+.rows .meta{flex:1}
+.rows .meta b{display:block;font-weight:500}
+.rows .meta span{color:var(--muted);font-size:13px}
+.bar{width:clamp(70px,9vw,110px);flex:none;text-align:right;font:12px var(--mono);color:var(--muted)}
+.bar div{height:3px;background:#2e2e2e;border-radius:3px;margin-top:6px;overflow:hidden}
+.bar div i{display:block;height:100%;background:var(--text)}
+.chev{color:#6b6b6b}
+.doc{width:36px;height:36px;border-radius:8px;border:1px solid var(--border);display:grid;place-items:center;color:var(--muted);flex:none}
+.tag{font:11px var(--mono);color:var(--muted);border:1px solid var(--border);border-radius:4px;padding:1px 6px}
+
+.timeline{list-style:none;margin:0;padding:0;position:relative}
+.timeline:before{content:"";position:absolute;left:5px;top:10px;bottom:10px;border-left:1px solid var(--border)}
+.timeline li{display:grid;grid-template-columns:20px 60px minmax(0,1fr);align-items:baseline;padding:9px 0}
+.timeline li:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--muted);margin-left:2px;align-self:center}
+.timeline li.now:before{background:var(--text);box-shadow:0 0 0 4px #2a2a2a}
+.timeline time{font:14px var(--mono)}
+.timeline li.past{color:#6b6b6b}
+
+.checks{list-style:none;margin:0;padding:0}
+.checks li{border-top:1px solid var(--line)}
+.checks li:first-child{border-top:0}
+.checks label{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.checks input{appearance:none;width:18px;height:18px;border:1px solid #6b6b6b;border-radius:50%;margin:0;flex:none;display:grid;place-items:center}
+.checks input:checked{background:var(--text);border-color:var(--text)}
+.checks input:checked:after{content:"";width:6px;height:3px;border:solid var(--bg);border-width:0 0 1.5px 1.5px;transform:rotate(-45deg) translate(1px,-1px)}
+.checks input:checked+span{color:#6b6b6b;text-decoration:line-through}
+.checks .due{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
+
+.status li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.status li:first-child{border-top:0}
+.status .dot{width:18px;height:18px;border-radius:50%;border:1px dashed #6b6b6b;flex:none}
+.status .dot.ok{border:1px solid var(--muted)}
+.status span{flex:1}
+.status em{font-style:normal;font:12px var(--mono);color:var(--muted)}
+
+.sample{color:#7a7a7a;font-size:12px;margin:2px 0 0}
+
+form.cmd{padding:14px clamp(16px,2.5vw,40px) calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--bg)}
+.cmd .box{display:flex;align-items:center;gap:12px;border:1px solid var(--border);border-radius:28px;padding:6px 8px 6px 18px;background:#121212;transition:border-color .2s}
+.cmd .box:focus-within{border-color:var(--focus)}
+.cmd input{flex:1;background:none;border:0;outline:0;font-size:16px;min-height:44px}
+.cmd input::placeholder{color:#6b6b6b}
+.cmd .ib{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.cmd .ib:hover{background:var(--hover);color:var(--text)}
+.cmd .hint{color:#6b6b6b;font-size:12px;margin:8px 4px 0}
+
+.empty{display:grid;place-items:center;text-align:center;min-height:52vh;color:var(--muted)}
+.empty svg{width:64px;height:64px;margin-bottom:14px;stroke-width:1}
+.empty h2{color:var(--text);font-weight:500;margin:0 0 6px;font-size:22px}
+.empty p{margin:0;max-width:34em}
+.pagehead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 20px}
+.pagehead h1{margin:0;font-size:28px;font-weight:500}
+
+.chat{display:flex;flex-direction:column;gap:12px;max-width:820px}
+.msg{align-self:flex-end;max-width:85%;background:var(--surface);border:1px solid var(--line);border-radius:14px 14px 4px 14px;padding:10px 14px}
+.msg small{display:block;color:#6b6b6b;font:11px var(--mono);margin-top:4px}
+.sys{align-self:flex-start;color:var(--muted);font-size:13px;border-left:1px solid var(--border);padding-left:12px}
+
+.taskadd{display:flex;gap:10px;margin-bottom:14px}
+.taskadd input{flex:1;background:#121212;border:1px solid var(--border);border-radius:var(--r-sm);padding:0 14px;min-height:44px;font-size:16px}
+.btn{min-height:44px;padding:0 18px;border:1px solid var(--border);border-radius:var(--r-sm)}
+.btn:hover{background:var(--hover)}
+.del{margin-left:8px;width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:#6b6b6b}
+.del:hover{background:var(--hover);color:var(--text)}
+
+nav.tabs{display:none}
+.set{max-width:760px;display:flex;flex-direction:column;gap:20px}
+.kv{list-style:none;margin:0 0 16px;padding:0}
+.kv li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.kv li:first-child{border-top:0}
+.kv em{font-style:normal;font:13px var(--mono);color:var(--muted);text-align:right}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn.pri{background:var(--text);color:var(--bg);border-color:var(--text)}
+.btn.pri:hover{background:var(--focus)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.note{color:var(--muted);font-size:13px;margin:12px 0 0}
+.out{font:13px var(--mono);color:var(--text);margin:12px 0 0;min-height:1.4em}
+
+@media (max-width:1200px){
+  .quick{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pair{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:980px){
+  .dash{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:768px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  aside.side{display:none}
+  header.top{padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px}
+  .crumb{display:none}
+  .mobile-brand{display:flex!important}
+  .clock .date{display:none}
+  .scroll-area{padding:16px}
+  .hero{grid-template-columns:minmax(0,1fr);text-align:left}
+  .mark{display:none}
+  .greet{border-left:0;padding-left:0}
+  .quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .quick button{min-height:64px;padding:12px}
+  .dash{display:flex;flex-direction:column;gap:16px}
+  .col{display:contents}
+  .hero{order:1}.c-sch{order:2}.c-rem{order:3}.pair{order:4}.quick{order:5}.c-sta{order:6}.sample{order:7}
+  form.cmd{padding:10px 12px}
+  .cmd .hint{display:none}
+  nav.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+  nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px;justify-content:center;color:#7a7a7a;font-size:11px}
+  nav.tabs button[aria-current=page]{color:var(--text)}
+}
+.mobile-brand{display:none;align-items:center;gap:10px}
+.mobile-brand svg{width:30px;height:30px}
+.mobile-brand .word{font-size:15px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 160 160"><g fill="none" stroke="currentColor" stroke-linejoin="miter"><path d="M80 9 141.5 44.5 141.5 115.5 80 151 18.5 115.5 18.5 44.5Z" stroke-width="2"/><path d="M55 105V55L105 105V55" stroke-width="3"/></g></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12Z"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7Z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20v-6M10 20V9M15 20v-9M20 20V5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M9 7v10l8-5-8-5Z" fill="currentColor"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7Z"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="m20 11.5-8 8a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7L9.7 17.2a1.7 1.7 0 0 1-2.4-2.4L15 7"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5.5v-6h-5v6H4v-9Z"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="side">
+    <div class="brand"><svg aria-hidden="true"><use href="#logo"/></svg><span class="word">NEXUS</span></div>
+    <nav class="menu" id="menu" aria-label="主選單"></nav>
+    <div class="ver">NEXUS OS · V1.0 原型</div>
+  </aside>
+
+  <div class="main">
+    <header class="top">
+      <div class="mobile-brand"><svg aria-hidden="true"><use href="#logo"/></svg><span class="word">NEXUS</span></div>
+      <div class="crumb"><b>NEXUS</b> / <span id="crumb">智能總覽</span></div>
+      <div class="clock">
+        <span class="date" id="date"></span>
+        <strong id="time"></strong>
+        <button class="avatar" aria-label="通知設定" data-go="settings"><svg class="i"><use href="#i-bell"/></svg></button>
+        <span class="avatar" aria-hidden="true"><svg class="i"><use href="#i-user"/></svg></span>
+      </div>
+    </header>
+
+    <div class="scroll-area" id="area">
+      <!-- 總覽 -->
+      <section class="view on" data-view="home">
+        <div class="dash">
+          <div class="col">
+            <div class="card hero">
+              <div class="mark">
+                <svg aria-hidden="true"><use href="#logo"/></svg>
+                <div class="word">NEXUS</div>
+                <div class="sub">NETWORKED EXECUTIVE SYSTEM</div>
+              </div>
+              <div class="greet">
+                <h1 id="hello">早安，<br>這是今日的智能會報。</h1>
+                <div class="stats" id="stats"></div>
+                <div class="voice">
+                  <div class="wave" id="wave" aria-hidden="true"></div>
+                  <button class="play" id="play" aria-label="播放語音會報"><svg class="i"><use href="#i-play"/></svg></button>
+                </div>
+                <p class="voice-note" id="voiceNote">語音會報尚未串接</p>
+              </div>
+            </div>
+
+            <div class="quick" id="quick"></div>
+
+            <div class="pair">
+              <div class="card">
+                <h2>專案動態 <small>PROJECT UPDATES</small></h2>
+                <ul class="rows" id="projects"></ul>
+              </div>
+              <div class="card">
+                <h2>待您決策 <small>REQUIRES APPROVAL</small></h2>
+                <ul class="rows" id="approvals"></ul>
+              </div>
+            </div>
+            <p class="sample">專案、行程、待辦與決策內容皆為示例資料，尚未連接真實資料來源。</p>
+          </div>
+
+          <div class="col rcol">
+            <div class="card c-sch">
+              <h2>今日行程 <small>TODAY</small></h2>
+              <ul class="timeline" id="schedule"></ul>
+            </div>
+            <div class="card c-rem">
+              <h2>重要提醒 <small>REMINDERS</small><span class="count" id="remCount"></span></h2>
+              <ul class="checks" id="reminders"></ul>
+            </div>
+            <div class="card c-sta">
+              <h2>系統狀態 <small>SYSTEM STATUS</small></h2>
+              <ul class="rows status" id="status"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI 對話 -->
+      <section class="view" data-view="chat">
+        <div class="pagehead"><h1>AI 對話</h1><span class="tag">後端未連線</span></div>
+        <div class="chat" id="chatLog"></div>
+      </section>
+
+      <!-- 任務管理 -->
+      <section class="view" data-view="tasks">
+        <div class="pagehead"><h1>任務管理</h1><span class="tag" id="taskCount"></span></div>
+        <div class="card">
+          <form class="taskadd" id="taskForm">
+            <label for="taskInput" class="sr" hidden>新增待辦</label>
+            <input id="taskInput" placeholder="新增待辦事項" autocomplete="off">
+            <button class="btn" type="submit">新增</button>
+          </form>
+          <ul class="checks" id="taskList"></ul>
+        </div>
+        <p class="sample">待辦只存在這台裝置的瀏覽器中，尚未同步到任何服務。</p>
+      </section>
+
+      <!-- 系統設定 -->
+      <section class="view" data-view="settings">
+        <div class="pagehead"><h1>系統設定</h1><span class="tag">PWA 測試版</span></div>
+        <div class="set">
+          <div class="card">
+            <h2>安裝為 App <small>INSTALL</small></h2>
+            <ul class="kv">
+              <li><span>目前開啟方式</span><em id="sMode"></em></li>
+              <li><span>離線快取</span><em id="sSw"></em></li>
+            </ul>
+            <div class="btns"><button class="btn pri" id="installBtn" hidden>安裝 NEXUS</button></div>
+            <p class="note" id="installHelp"></p>
+          </div>
+          <div class="card">
+            <h2>通知 <small>NOTIFICATIONS</small></h2>
+            <ul class="kv">
+              <li><span>此裝置支援通知</span><em id="sSupport"></em></li>
+              <li><span>通知權限</span><em id="sPerm"></em></li>
+              <li><span>伺服器推播（App 關閉時也能收到）</span><em>推播伺服器尚未建立</em></li>
+            </ul>
+            <div class="btns">
+              <button class="btn pri" id="permBtn">開啟通知</button>
+              <button class="btn" id="testBtn">立即測試通知</button>
+              <button class="btn" id="delayBtn">1 分鐘後提醒</button>
+            </div>
+            <p class="out" id="nOut" role="status"></p>
+            <p class="note">測試通知內容取自「重要提醒」與「任務管理」中未完成的項目。「1 分鐘後提醒」需要 NEXUS 保持開啟（可以切到背景）；要在 App 完全關閉時也收到，需要下一階段的推播伺服器。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 其他頁面：空狀態 -->
+      <section class="view" data-view="empty">
+        <div class="empty">
+          <div>
+            <svg class="i" id="emptyIcon"><use href="#i-folder"/></svg>
+            <h2 id="emptyTitle"></h2>
+            <p id="emptyText"></p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <form class="cmd" id="cmd" autocomplete="off">
+      <div class="box">
+        <svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>
+        <label for="cmdInput" hidden>指令</label>
+        <input id="cmdInput" placeholder="告訴 NEXUS 您想處理的工作…" enterkeyhint="send">
+        <button type="button" class="ib" aria-label="附加檔案" id="attach"><svg class="i"><use href="#i-clip"/></svg></button>
+        <button type="button" class="ib" aria-label="語音輸入" id="mic"><svg class="i"><use href="#i-mic"/></svg></button>
+        <button type="submit" class="ib" aria-label="送出"><svg class="i"><use href="#i-send"/></svg></button>
+      </div>
+      <p class="hint" id="cmdHint">NEXUS 後端尚未連線：指令會先記錄在 AI 對話頁，不會被執行。</p>
+    </form>
+
+    <nav class="tabs" id="tabs" aria-label="手機分頁"></nav>
+  </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const NAV=[
+  {id:'home',t:'智能總覽',i:'grid'},
+  {id:'chat',t:'AI 對話',i:'chat'},
+  {id:'projects',t:'專案管理',i:'layers'},
+  {id:'calendar',t:'行程日曆',i:'cal'},
+  {id:'tasks',t:'任務管理',i:'check'},
+  {id:'mail',t:'電子郵件',i:'mail'},
+  {id:'docs',t:'文件知識庫',i:'folder'},
+  {id:'auto',t:'自動化',i:'bolt'},
+  {id:'finance',t:'財務分析',i:'chart'},
+  {sep:1},
+  {id:'settings',t:'系統設定',i:'gear'}
+];
+const EMPTY={
+  projects:['專案資料庫尚未建立','工程專案資料庫屬於 V2.0（P1）範圍。目前總覽頁的專案為示例資料。'],
+  calendar:['尚未連接 Google Calendar','串接後會在這裡顯示行程。目前總覽頁的行程為示例資料。'],
+  mail:['尚未連接 Gmail','串接後 NEXUS 會在這裡彙整重要郵件與摘要。'],
+  docs:['文件知識庫尚未建立','工程文件知識庫屬於 V2.0（P1）範圍。'],
+  auto:['自動化尚未啟用','Claude Code、Windows 遠端執行與設計軟體自動化屬於 V3.0（P2）範圍，啟用前需人工審核與權限設定。'],
+  finance:['財務資料尚未連線','報價及預算分析屬於 V2.0（P1）範圍。所有金額相關操作都需人工審核。'],
+  settings:['系統設定','帳號、資料來源串接與權限管理會放在這裡，目前尚未開放。']
+};
+const TABS=[{id:'home',t:'首頁',i:'home'},{id:'projects',t:'專案',i:'layers'},{id:'chat',t:'對話',i:'chat'},{id:'settings',t:'設定',i:'gear'}];
+
+const QUICK=[
+  {t:'專案管理',s:'PROJECTS',i:'layers',go:'projects'},
+  {t:'今日行程',s:'SCHEDULE',i:'cal',go:'calendar'},
+  {t:'待辦任務',s:'TASKS',i:'check',go:'tasks'},
+  {t:'自動化執行',s:'AUTOMATION',i:'bolt',go:'auto'}
+];
+const PROJECTS=[
+  {n:'國王城堡案',k:'KC',st:'基礎工程',p:68},
+  {n:'恆春案',k:'HC',st:'設備與收尾',p:92},
+  {n:'台南安平案',k:'TN',st:'報價及預算',p:45}
+];
+const APPROVALS=[
+  {t:'空調報價比對與建議',p:'國王城堡案'},
+  {t:'系統櫃材料選擇',p:'恆春案'},
+  {t:'工程工期調整方案',p:'台南安平案'}
+];
+const SCHEDULE=[
+  {h:'09:00',t:'工程巡查（國王城堡案）'},
+  {h:'11:30',t:'廠商聯繫（空調／機電）'},
+  {h:'14:00',t:'圖面確認（台南安平案）'},
+  {h:'16:30',t:'內部討論（設計變更）'}
+];
+const REM_DEFAULT=[
+  {id:'r1',t:'廠商報價待確認',d:'今日',done:false},
+  {id:'r2',t:'系統櫃下單期限',d:'3 天內',done:false},
+  {id:'r3',t:'圖面版本更新',d:'待覆核',done:false}
+];
+const STATUS=[
+  {t:'Gmail 郵件彙整',s:'未連線'},
+  {t:'Google Calendar 行程',s:'未連線'},
+  {t:'雲端文件同步',s:'未連線'},
+  {t:'NEXUS AI 後端',s:'未連線'}
+];
+const TASK_DEFAULT=[
+  {id:'t1',t:'確認國王城堡案空調報價',done:false},
+  {id:'t2',t:'回覆恆春案業主系統櫃樣式',done:false},
+  {id:'t3',t:'整理台南安平案預算表',done:false},
+  {id:'t4',t:'更新設計變更圖面',done:true},
+  {id:'t5',t:'安排下週工地巡查',done:false}
+];
+
+let rem=store.get('nx.rem',REM_DEFAULT);
+let tasks=store.get('nx.tasks',TASK_DEFAULT);
+let log=store.get('nx.log',[]);
+
+/* nav */
+$('#menu').innerHTML=NAV.map(n=>n.sep?'<hr>':`<button data-go="${n.id}">${ic(n.i)}<span>${n.t}</span></button>`).join('');
+$('#tabs').innerHTML=TABS.map(n=>`<button data-go="${n.id}">${ic(n.i)}<span>${n.t}</span></button>`).join('');
+$('#quick').innerHTML=QUICK.map(q=>`<button data-go="${q.go}">${ic(q.i)}<span><b>${q.t}</b><small>${q.s}</small></span></button>`).join('');
+
+function show(id){
+  if(!NAV.some(n=>n.id===id)) id='home';
+  const view=['home','chat','tasks','settings'].includes(id)?id:'empty';
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.dataset.view===view));
+  document.querySelectorAll('[data-go]').forEach(b=>{ if(b.closest('#quick'))return; if(b.dataset.go===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current'); });
+  const n=NAV.find(n=>n.id===id);
+  $('#crumb').textContent=n.t;
+  if(view==='empty'){const e=EMPTY[id];$('#emptyTitle').textContent=e[0];$('#emptyText').textContent=e[1];$('#emptyIcon').innerHTML=`<use href="#i-${n.i}"/>`;}
+  $('#area').scrollTop=0;
+  if(location.hash.slice(1)!==id) history.replaceState(null,'',id==='home'?location.pathname+location.search:'#'+id);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go);});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)||'home'));
+
+/* clock & greeting */
+const WD=['日','一','二','三','四','五','六'];
+function tick(){
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  $('#date').textContent=`${d.getFullYear()}.${p(d.getMonth()+1)}.${p(d.getDate())} 週${WD[d.getDay()]}`;
+  $('#time').textContent=`${p(d.getHours())}:${p(d.getMinutes())}`;
+  const h=d.getHours();
+  const g=h<5?'夜深了':h<11?'早安':h<14?'午安':h<18?'下午好':'晚安';
+  $('#hello').innerHTML=`${g}，<br>這是今日的智能會報。`;
+  const nowMin=h*60+d.getMinutes();
+  let next=-1;
+  $('#schedule').innerHTML=SCHEDULE.map((s,i)=>{const [hh,mm]=s.h.split(':').map(Number);const m=hh*60+mm;const past=m+60<nowMin;if(!past&&next<0)next=i;return {s,past,i}}).map(o=>`<li class="${o.past?'past':''}${o.i===next?' now':''}"><time>${o.s.h}</time><span>${esc(o.s.t)}</span></li>`).join('');
+}
+tick();setInterval(tick,30000);
+
+/* wave */
+$('#wave').innerHTML=Array.from({length:64},(_,i)=>{const x=i/63;const h=6+Math.round(28*Math.abs(Math.sin(i*1.7))*Math.sin(Math.PI*x));return `<i style="height:${h}px"></i>`}).join('');
+$('#play').addEventListener('click',()=>{$('#voiceNote').textContent='語音會報尚未串接，目前無法播放。';});
+
+/* lists */
+function renderStats(){
+  const open=tasks.filter(t=>!t.done).length;
+  $('#stats').innerHTML=`<span>${PROJECTS.length}<em>項專案</em></span><span>${open}<em>項待辦</em></span><span>${APPROVALS.length}<em>項需您決策</em></span>`;
+}
+$('#projects').innerHTML=PROJECTS.map(p=>`<li><span class="thumb">${p.k}</span><span class="meta"><b>${esc(p.n)}</b><span>${esc(p.st)}</span></span><span class="bar">${p.p}%<div><i style="width:${p.p}%"></i></div></span><span class="chev">${ic('chev')}</span></li>`).join('');
+$('#approvals').innerHTML=APPROVALS.map(a=>`<li><span class="doc">${ic('file')}</span><span class="meta"><b>${esc(a.t)}</b><span>${esc(a.p)}</span></span><span class="tag">待審核</span></li>`).join('');
+$('#status').innerHTML=STATUS.map(s=>`<li><span class="dot"></span><span>${esc(s.t)}</span><em>${esc(s.s)}</em></li>`).join('');
+
+function renderRem(){
+  $('#reminders').innerHTML=rem.map(r=>`<li><label><input type="checkbox" data-rem="${r.id}" ${r.done?'checked':''}><span>${esc(r.t)}</span><span class="due">${esc(r.d)}</span></label></li>`).join('');
+  $('#remCount').textContent=`${rem.filter(r=>!r.done).length} 項未完成`;
+}
+$('#reminders').addEventListener('change',e=>{const id=e.target.dataset.rem;const r=rem.find(r=>r.id===id);if(r){r.done=e.target.checked;store.set('nx.rem',rem);renderRem();}});
+
+function renderTasks(){
+  $('#taskList').innerHTML=tasks.length?tasks.map(t=>`<li><label><input type="checkbox" data-task="${t.id}" ${t.done?'checked':''}><span>${esc(t.t)}</span><button type="button" class="del" data-del="${t.id}" aria-label="刪除">${ic('x')}</button></label></li>`).join(''):'<li class="sys" style="border:0;padding:12px 0">目前沒有待辦事項。</li>';
+  $('#taskCount').textContent=`${tasks.filter(t=>!t.done).length} 項未完成`;
+  renderStats();
+}
+$('#taskList').addEventListener('change',e=>{const t=tasks.find(t=>t.id===e.target.dataset.task);if(t){t.done=e.target.checked;store.set('nx.tasks',tasks);renderTasks();}});
+$('#taskList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;e.preventDefault();tasks=tasks.filter(t=>t.id!==b.dataset.del);store.set('nx.tasks',tasks);renderTasks();});
+$('#taskForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#taskInput').value.trim();if(!v)return;tasks.unshift({id:'t'+Date.now(),t:v,done:false});store.set('nx.tasks',tasks);$('#taskInput').value='';renderTasks();});
+
+/* command bar */
+function renderLog(){
+  const intro='<p class="sys">NEXUS AI 後端尚未連線。您送出的指令會記錄在這裡，不會被執行，也不會傳送到任何服務。</p>';
+  $('#chatLog').innerHTML=intro+log.map(m=>`<div class="msg">${esc(m.t)}<small>${esc(m.at)} · 未執行</small></div>`).join('');
+}
+$('#cmd').addEventListener('submit',e=>{
+  e.preventDefault();const v=$('#cmdInput').value.trim();if(!v)return;
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  log.push({t:v,at:`${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`});
+  store.set('nx.log',log);$('#cmdInput').value='';renderLog();show('chat');
+});
+$('#attach').addEventListener('click',()=>{$('#cmdHint').textContent='附加檔案功能尚未串接。';});
+$('#mic').addEventListener('click',()=>{$('#cmdHint').textContent='語音輸入尚未串接。';});
+
+renderRem();renderTasks();renderLog();
+
+/* ===== PWA：安裝、離線、通知 ===== */
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const canNotify='Notification' in window&&'serviceWorker' in navigator;
+let swReg=null,deferred=null;
+const permText={granted:'已允許',denied:'已封鎖（請到系統設定開啟）',default:'尚未詢問'};
+function renderPwa(){
+  $('#sMode').textContent=standalone?'App（主畫面）':'瀏覽器分頁';
+  $('#sSw').textContent=swReg?'已啟用':('serviceWorker' in navigator?(location.protocol==='file:'?'需以 https 網址開啟':'啟用中…'):'不支援');
+  $('#sSupport').textContent=canNotify?'支援':(isIOS&&!standalone?'需先加入主畫面（iOS 16.4 以上）':'不支援');
+  $('#sPerm').textContent=canNotify?permText[Notification.permission]:'—';
+  $('#permBtn').disabled=!canNotify||Notification.permission!=='default';
+  $('#testBtn').disabled=$('#delayBtn').disabled=!canNotify||Notification.permission!=='granted';
+  $('#installBtn').hidden=!deferred||standalone;
+  $('#installHelp').textContent=standalone?'已經以 App 形式開啟。':isIOS?'iPhone：用 Safari 開啟，點下方「分享」→「加入主畫面」。安裝後從主畫面開啟，才能開啟通知。':deferred?'':'Android Chrome：點右上角「⋮」→「安裝應用程式」或「加到主畫面」。電腦版 Chrome／Edge：網址列右側的安裝圖示。';
+}
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+  navigator.serviceWorker.register('sw.js').then(r=>navigator.serviceWorker.ready).then(r=>{swReg=r;renderPwa();}).catch(()=>{$('#sSw').textContent='啟用失敗';});
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;renderPwa();});
+addEventListener('appinstalled',()=>{deferred=null;renderPwa();});
+$('#installBtn').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;renderPwa();});
+$('#permBtn').addEventListener('click',async()=>{
+  try{const r=await Notification.requestPermission();$('#nOut').textContent=r==='granted'?'通知已開啟。':'未取得通知權限。';}catch(e){$('#nOut').textContent='無法詢問通知權限。';}
+  renderPwa();
+});
+function pickItem(){
+  const r=rem.find(x=>!x.done);if(r)return {title:'NEXUS 重要提醒',body:`${r.t}（${r.d}）`,url:'#home',tag:'rem-'+r.id};
+  const t=tasks.find(x=>!x.done);if(t)return {title:'NEXUS 待辦',body:t.t,url:'#tasks',tag:'task-'+t.id};
+  return {title:'NEXUS',body:'目前沒有未完成的提醒或待辦。',url:'#home',tag:'nexus-empty'};
+}
+async function notify(m){
+  const reg=swReg||await navigator.serviceWorker.getRegistration();
+  if(reg){await reg.showNotification(m.title,{body:m.body,icon:'icons/icon-192.png',badge:'icons/badge-96.png',tag:m.tag,data:{url:m.url}});}
+  else new Notification(m.title,{body:m.body,icon:'icons/icon-192.png'});
+}
+$('#testBtn').addEventListener('click',async()=>{try{await notify(pickItem());$('#nOut').textContent='已送出測試通知。';}catch(e){$('#nOut').textContent='通知失敗：'+e.message;}});
+$('#delayBtn').addEventListener('click',()=>{
+  const m=pickItem();const at=new Date(Date.now()+60000);
+  $('#nOut').textContent=`已排程：${String(at.getHours()).padStart(2,'0')}:${String(at.getMinutes()).padStart(2,'0')} 提醒「${m.body}」`;
+  setTimeout(()=>notify(m).catch(()=>{}),60000);
+});
+renderPwa();
+show(location.hash.slice(1)||'home');
+}
+</script>
+</body>
+</html>
